@@ -4,6 +4,8 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <LangVersion>latest</LangVersion>
         <EnablePreviewFeatures>true</EnablePreviewFeatures>
+        <!-- The SDK adds the attribute by itself only for its own newest TFM, so SDK 11 leaves net10.0 projects without it: CA2252. -->
+        <GenerateRequiresPreviewFeaturesAttribute>true</GenerateRequiresPreviewFeaturesAttribute>
     </PropertyGroup>
     <PropertyGroup>
         <CurrentYear>$([System.DateTime]::Now.ToString(yyyy))</CurrentYear>
