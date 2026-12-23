@@ -68,6 +68,14 @@ public static class RpcEndpoints
             where TInterface : class, IIonService
             where TImplementation : class, TInterface
         {
+            var clash = services.Select(d => d.ImplementationInstance).OfType<IonServiceRegistration>()
+                .FirstOrDefault(r => r.Interface.Name == typeof(TInterface).Name && r.Interface != typeof(TInterface));
+            if (clash is not null)
+                throw new InvalidOperationException(
+                    $"Cannot serve {typeof(TInterface).FullName}: {clash.Interface.FullName} is already registered, and a " +
+                    "request names a service only by its bare name, so one server can have only one of them.");
+
+            services.AddSingleton(new IonServiceRegistration(typeof(TInterface)));
             services.AddScoped<TInterface, TImplementation>();
             services.Configure<IonTransportOptions>(options =>
             {
@@ -281,6 +289,10 @@ public static class RpcEndpoints
                     IonInstruments.RecordRequestDuration("att", "exchange", sw.Elapsed.TotalMilliseconds);
                     IonInstruments.RecordError("att", "exchange", ionException.Error.code);
                 }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    RecordClientGone(resp, "att", "exchange", sw);
+                }
                 catch (OperationCanceledException)
                 {
                     resp.StatusCode = StatusCodes.Status504GatewayTimeout;
@@ -475,6 +487,10 @@ public static class RpcEndpoints
             IonInstruments.RecordRequestDuration("unary", endpoint, sw.Elapsed.TotalMilliseconds);
             IonInstruments.RecordError("unary", endpoint, "BAD_REQUEST");
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            RecordClientGone(resp, "unary", endpoint, sw);
+        }
         catch (OperationCanceledException)
         {
             resp.StatusCode = StatusCodes.Status504GatewayTimeout;
@@ -522,6 +538,17 @@ public static class RpcEndpoints
         => reader.CurrentDepth > 0
             ? ex is IonDecodeException or CborContentException or FormatException or OverflowException
             : reader.BytesRemaining == length && ex is IonDecodeException or CborContentException;
+
+    /// <summary>The client left, so there is nobody to answer and no deadline was missed.</summary>
+    private static void RecordClientGone(HttpResponse resp, string metric, string endpoint, System.Diagnostics.Stopwatch sw)
+    {
+        if (!resp.HasStarted)
+            resp.StatusCode = StatusCodes.Status499ClientClosedRequest;
+        sw.Stop();
+        IonInstruments.RecordRequest(metric, endpoint, StatusCodes.Status499ClientClosedRequest);
+        IonInstruments.RecordRequestDuration(metric, endpoint, sw.Elapsed.TotalMilliseconds);
+        IonInstruments.RecordError(metric, endpoint, "CANCELLED");
+    }
 
     private static async Task WriteError(ILogger logger, HttpResponse resp, string code, string message)
     {
@@ -616,3 +643,6 @@ public static class RpcEndpoints
         return builder;
     }
 }
+
+/// <summary>Marks a served interface, to find name clashes while services are being registered.</summary>
+internal sealed record IonServiceRegistration(Type Interface);

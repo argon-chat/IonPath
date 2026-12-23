@@ -1798,7 +1798,7 @@ public class IonCSharpGenerator(string @namespace) : IIonCodeGenerator
         var argSize = method.arguments.Count;
 
         var readArgsExpression = GenerateReadArguments(method);
-        var captureArgsExpression = GenerateCaptureField(method);
+        var captureArgsExpression = GenerateCaptureField(method, "ct");
 
         var template = method.returnType.IsVoid
             ? ServiceExecutorMethodNoReturnTemplate

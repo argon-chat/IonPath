@@ -40,7 +40,7 @@ public sealed class IonDescriptorStorage(IServiceProvider serviceProvider, IOpti
     {
         try
         {
-            return IonExecutorMetadataStorage.Take(serviceName, scope);
+            return IonExecutorMetadataStorage.Take(serviceName, GetTransportInterface(serviceName), scope);
         }
         catch (Exception ex)
         {
@@ -53,7 +53,7 @@ public sealed class IonDescriptorStorage(IServiceProvider serviceProvider, IOpti
     {
         try
         {
-            return IonExecutorMetadataStorage.TakeStream(serviceName, scope);
+            return IonExecutorMetadataStorage.TakeStream(serviceName, GetTransportInterface(serviceName), scope);
         }
         catch (Exception ex)
         {
