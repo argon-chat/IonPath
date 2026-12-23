@@ -14,6 +14,7 @@ jobs:
 
     permissions:
       contents: write # required — the job commits the bumped version
+      id-token: write # required — this is what trusted publishing exchanges
 
     steps:
       - name: Checkout repo
@@ -22,7 +23,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         working-directory: extensions/ionpath-toolkit
@@ -45,8 +46,10 @@ jobs:
           file_pattern: extensions/ionpath-toolkit/package.json
 
       - name: Install vsce
-        run: npm install -g @vscode/vsce
+        run: npm install -g @vscode/vsce@4
 
       - name: Publish extension
         working-directory: extensions/ionpath-toolkit
-        run: vsce publish --pat ${{ secrets.VSCE_TOKEN }}
+        # No token: the Marketplace has a trusted publishing policy for this repository and this
+        # workflow *by filename*, so renaming the file breaks publishing.
+        run: vsce publish --oidc
