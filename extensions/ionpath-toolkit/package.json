@@ -2,7 +2,7 @@
   "name": "ionpath-toolkit",
   "displayName": "IonPathToolKit",
   "description": "Toolkit for IonPath Language",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "icon": "images/icon.png",
   "publisher": "ArgonChat",
   "main": "./out/extension.js",
@@ -85,7 +85,11 @@
         },
         "ionpath.trace.server": {
           "type": "string",
-          "enum": ["off", "messages", "verbose"],
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
           "default": "off",
           "description": "Traces the communication between VS Code and the IonPath language server."
         },
