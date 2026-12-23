@@ -2,6 +2,8 @@ name: Publish VSCode Extension
 
 on:
   push:
+    branches:
+      - master
     paths:
       - "extensions/ionpath-toolkit/**"
   workflow_dispatch: {}
@@ -9,6 +11,9 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # required — the job commits the bumped version
 
     steps:
       - name: Checkout repo
