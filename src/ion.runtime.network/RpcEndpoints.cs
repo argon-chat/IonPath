@@ -158,11 +158,11 @@ public static class RpcEndpoints
 
     private static void ExtractCorrelation(HttpRequest req, HttpResponse resp, ServerSideCallContext callCtx, IonTransportOptions options)
     {
-        var sessionId = req.Headers[IonCorrelationHeaders.SessionId].FirstOrDefault();
+        var sessionId = IonCorrelationHeaders.Usable(req.Headers[IonCorrelationHeaders.SessionId].FirstOrDefault());
         if (!string.IsNullOrEmpty(sessionId))
             callCtx.SessionId = sessionId;
 
-        var correlationId = req.Headers[IonCorrelationHeaders.CorrelationId].FirstOrDefault();
+        var correlationId = IonCorrelationHeaders.Usable(req.Headers[IonCorrelationHeaders.CorrelationId].FirstOrDefault());
         if (string.IsNullOrEmpty(correlationId) && options.GenerateCorrelationIdIfMissing)
             correlationId = Guid.NewGuid().ToString("N");
 
@@ -375,6 +375,20 @@ public static class RpcEndpoints
             return;
         }
 
+        var @interface = store.GetTransportInterface(interfaceName);
+        if (@interface is null)
+        {
+            await RefuseUnknownAsync("INTERFACE_NOT_FOUND", $"Interface {interfaceName} is not found");
+            return;
+        }
+
+        var method = store.GetTransportMethod(interfaceName, methodName);
+        if (method is null || IonStreamWire.StreamElementType(method) is not null)
+        {
+            await RefuseUnknownAsync("METHOD_NOT_FOUND", $"Interface {interfaceName} has no unary method {methodName}");
+            return;
+        }
+
         await using var scope = provider.CreateAsyncScope();
 
         using var msStream = new MemoryStream();
@@ -382,18 +396,11 @@ public static class RpcEndpoints
 
         var memory = new Memory<byte>(msStream.GetBuffer(), 0, (int)msStream.Length);
 
-        var @interface = store.GetTransportInterface(interfaceName);
-        var method = store.GetTransportMethod(interfaceName, methodName);
         var router = store.GetRouter(interfaceName, scope);
 
-        if (router is null || @interface is null || method is null)
+        if (router is null)
         {
-            resp.StatusCode = StatusCodes.Status405MethodNotAllowed;
-            await WriteError(log, resp, "INTERFACE_NOT_FOUND", $"Interface {interfaceName} is not found");
-            sw.Stop();
-            IonInstruments.RecordRequest("unary", endpoint, resp.StatusCode);
-            IonInstruments.RecordRequestDuration("unary", endpoint, sw.Elapsed.TotalMilliseconds);
-            IonInstruments.RecordError("unary", endpoint, "INTERFACE_NOT_FOUND");
+            await RefuseUnknownAsync("INTERFACE_NOT_FOUND", $"Interface {interfaceName} is not found");
             return;
         }
 
@@ -458,6 +465,16 @@ public static class RpcEndpoints
             IonInstruments.RecordRequestDuration("unary", endpoint, sw.Elapsed.TotalMilliseconds);
             IonInstruments.RecordError("unary", endpoint, ionException.Error.code);
         }
+        catch (Exception ex) when (IsUnreadableArguments(ex, reader, memory.Length))
+        {
+            log.LogWarning("The arguments of {Endpoint} could not be decoded: {Message}", endpoint, ex.Message);
+            resp.StatusCode = StatusCodes.Status400BadRequest;
+            await WriteError(resp, new IonProtocolError("BAD_REQUEST", $"The arguments of {endpoint} could not be decoded"));
+            sw.Stop();
+            IonInstruments.RecordRequest("unary", endpoint, resp.StatusCode);
+            IonInstruments.RecordRequestDuration("unary", endpoint, sw.Elapsed.TotalMilliseconds);
+            IonInstruments.RecordError("unary", endpoint, "BAD_REQUEST");
+        }
         catch (OperationCanceledException)
         {
             resp.StatusCode = StatusCodes.Status504GatewayTimeout;
@@ -478,7 +495,33 @@ public static class RpcEndpoints
             IonInstruments.RecordRequestDuration("unary", endpoint, sw.Elapsed.TotalMilliseconds);
             IonInstruments.RecordError("unary", endpoint, "INTERNAL_ERROR");
         }
+
+        return;
+
+        // Only the caller made a mistake, and anyone can: at Debug, scanners do not fill error tracking.
+        async Task RefuseUnknownAsync(string code, string message)
+        {
+            log.LogDebug("{Message}, {Code}", message, code);
+            resp.StatusCode = StatusCodes.Status404NotFound;
+            await WriteError(resp, new IonProtocolError(code, message));
+            sw.Stop();
+            IonInstruments.RecordRequest("unary", endpoint, resp.StatusCode);
+            IonInstruments.RecordRequestDuration("unary", endpoint, sw.Elapsed.TotalMilliseconds);
+            IonInstruments.RecordError("unary", endpoint, code);
+        }
     }
+
+    /// <summary>
+    /// Whether <paramref name="ex"/> comes from reading the arguments, and not from the service.
+    /// </summary>
+    /// <remarks>
+    /// The executor closes the argument array before it calls the service, so an array that is still
+    /// open, or was never opened, means the service has not run.
+    /// </remarks>
+    private static bool IsUnreadableArguments(Exception ex, CborReader reader, int length)
+        => reader.CurrentDepth > 0
+            ? ex is IonDecodeException or CborContentException or FormatException or OverflowException
+            : reader.BytesRemaining == length && ex is IonDecodeException or CborContentException;
 
     private static async Task WriteError(ILogger logger, HttpResponse resp, string code, string message)
     {

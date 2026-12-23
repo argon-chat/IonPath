@@ -58,7 +58,7 @@ public class ErrorBodyLengthTests
         That(actual, Is.EqualTo(expected));
     }
 
-    [TestCase("POST", "/ion/IUnknown/Get.unary", "application/ion", HttpStatusCode.MethodNotAllowed)]
+    [TestCase("POST", "/ion/IUnknown/Get.unary", "application/ion", HttpStatusCode.NotFound)]
     [TestCase("POST", "/ion/IMathInteraction/Add.unary", "application/ion", null)]
     [TestCase("POST", "/ion.att", null, HttpStatusCode.UnsupportedMediaType)]
     [TestCase("GET", "/ion/IUnknown/Get.ws", null, null)]

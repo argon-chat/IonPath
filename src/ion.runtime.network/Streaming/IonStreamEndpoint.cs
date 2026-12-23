@@ -44,10 +44,10 @@ internal static class IonStreamEndpoint
         try
         {
             // Browsers cannot set headers on an upgrade, so the query string stands in for them.
-            var sessionId = http.Request.Headers[IonCorrelationHeaders.SessionId].FirstOrDefault()
-                            ?? http.Request.Query["sid"].FirstOrDefault();
-            var correlationId = http.Request.Headers[IonCorrelationHeaders.CorrelationId].FirstOrDefault()
-                                ?? http.Request.Query["cid"].FirstOrDefault();
+            var sessionId = IonCorrelationHeaders.Usable(http.Request.Headers[IonCorrelationHeaders.SessionId].FirstOrDefault()
+                            ?? http.Request.Query["sid"].FirstOrDefault());
+            var correlationId = IonCorrelationHeaders.Usable(http.Request.Headers[IonCorrelationHeaders.CorrelationId].FirstOrDefault()
+                                ?? http.Request.Query["cid"].FirstOrDefault());
             if (string.IsNullOrEmpty(correlationId) && transport.GenerateCorrelationIdIfMissing)
                 correlationId = Guid.NewGuid().ToString("N");
 
