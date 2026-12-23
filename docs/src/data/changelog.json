@@ -1,5 +1,36 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-23",
+    "title": "Services Know When the Client Has Left",
+    "changes": [
+      {
+        "type": "changed",
+        "description": "A unary service method now receives the cancellation token of its request; the generated executor used to drop it, so the method always got default and ran on after the client had left. Work that has to finish once it has started should not be given this token. Recompile the contracts to get it. Streams already received theirs"
+      },
+      {
+        "type": "changed",
+        "description": "A unary call whose client has left is recorded with status 499 and the error CANCELLED, instead of 504 and DEADLINE_EXCEEDED"
+      },
+      {
+        "type": "changed",
+        "description": "The lock check reports a method argument that changed position as ION0026. Arguments are sent by position, so swapping two of the same type passed the check and made old clients send each value as the other. Renaming an argument in place is still fine"
+      },
+      {
+        "type": "fixed",
+        "description": "ForService<T> finds the client of T itself instead of the first one with the same bare name, so two modules that each declare a service of the same name work in one process. A server uses the executor of the module it serves. Serving two services of the same name is an error at registration, because a request names a service only by its bare name"
+      },
+      {
+        "type": "changed",
+        "description": "In TypeScript, an enum over i8, u8, i16 or u16 is a const object and a union type of the same name. Its values are bigint, which a TypeScript enum cannot hold, so the generated file did not compile. Tier.Gold reads the same; there is no reverse mapping from a value to its name"
+      },
+      {
+        "type": "changed",
+        "description": "Generated TypeScript no longer uses any and assertions where the types already fit: in the readers and writers of enums, flags and unions. Flags over an 8 or 16 byte base keep theirs"
+      }
+    ]
+  },
+  {
     "version": "2.0.4",
     "date": "2026-12-23",
     "title": "Error Bodies End Where the Error Ends",
