@@ -1,5 +1,20 @@
 [
   {
+    "version": "2.0.4",
+    "date": "2026-12-23",
+    "title": "Error Bodies End Where the Error Ends",
+    "changes": [
+      {
+        "type": "fixed",
+        "description": "Security (GHSA-5hp2-jhx8-f4j8): every error response of a .NET Ion server, for unary calls, /ion.att and refused streams, carried the whole pooled buffer it was encoded in, so leftover memory of the process followed the error. IonBinarySerializer.Serialize and SerializeAsync now pass on only the bytes that were written. Successful responses and stream frames were not affected. Servers on any earlier version should update"
+      },
+      {
+        "type": "changed",
+        "description": "ionpath.runtime depends on System.Formats.Cbor 10.0.16 instead of 10.0.7, which has known denial-of-service vulnerabilities (GHSA-jhxf-6qff-p2jg, GHSA-vmv3-wvjp-wqpj). Projects without Microsoft.AspNetCore.App, such as console clients and contract libraries, resolved the vulnerable version. The new version also gives CborReader a nesting limit of 64, below the 128 all three Ion runtimes share, so the .NET runtime now sets the System.Formats.Cbor.CborReader.MaxDepth switch to IonDecodeLimits.MaxDepth, unless the app set it. The switch is process-wide"
+      }
+    ]
+  },
+  {
     "version": "2.0.3",
     "date": "2026-10-11",
     "title": "Nullable Fields Appended Work Both Ways",
