@@ -11,6 +11,22 @@
       {
         "type": "changed",
         "description": "ionpath.runtime depends on System.Formats.Cbor 10.0.16 instead of 10.0.7, which has known denial-of-service vulnerabilities (GHSA-jhxf-6qff-p2jg, GHSA-vmv3-wvjp-wqpj). Projects without Microsoft.AspNetCore.App, such as console clients and contract libraries, resolved the vulnerable version. The new version also gives CborReader a nesting limit of 64, below the 128 all three Ion runtimes share, so the .NET runtime now sets the System.Formats.Cbor.CborReader.MaxDepth switch to IonDecodeLimits.MaxDepth, unless the app set it. The switch is process-wide"
+      },
+      {
+        "type": "changed",
+        "description": "A unary request whose arguments cannot be decoded is answered with 400 BAD_REQUEST and a warning in the log, instead of 500 INTERNAL_ERROR and an error. An exception of the service itself, also a decoding one, is still a 500"
+      },
+      {
+        "type": "changed",
+        "description": "A unary call to an unknown service or method is answered with 404 instead of 405, and logged once at Debug instead of twice at Error. An unknown method, or a stream called as a unary method, has a code of its own, METHOD_NOT_FOUND; it used to be INTERFACE_NOT_FOUND"
+      },
+      {
+        "type": "fixed",
+        "description": "A session or correlation ID with characters outside printable ASCII made the call fail with a plain 500, because it cannot be written to a response header. Such an ID is now ignored, for unary calls, /ion.att and streams"
+      },
+      {
+        "type": "fixed",
+        "description": "The generated TypeScript createClient compiles with exactOptionalPropertyTypes: streamOptions is left out when it is not given"
       }
     ]
   },

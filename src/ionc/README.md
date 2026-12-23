@@ -97,6 +97,10 @@ The generator only runs when an input changed: the `.ion` files, `ion.config.jso
 
 ### Limitations
 
+- A multithreaded build (`-mt`, which Aspire 17 uses) fails with `MSB0001` in MSBuild 18.12 when it
+  reuses a build process that ran a normal build before. It is an MSBuild bug
+  (dotnet/msbuild#15213), fixed in 18.13. Until then, put `-nodeReuse:false` in a
+  `Directory.Build.rsp` at the root of the repository.
 - External `modules` are resolved for type checking, but the build does not add
   `ProjectReference`s for them the way `ionc compile` patches a generated csproj; reference the
   module's project yourself.
