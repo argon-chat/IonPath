@@ -195,7 +195,7 @@ export const Ion_CacheRegion_OpenEnum = {
    * `undefined` when it does. This is the exact value that will be written back out.
    */
   unknownValue(value: CacheRegion): i4 | undefined {
-    return declaredCacheRegion.has(value) ? undefined : (value as unknown as i4);
+    return declaredCacheRegion.has(value) ? undefined : value;
   },
 } as const;
 
@@ -365,7 +365,7 @@ export const Ion_Tier_OpenEnum = {
    * `undefined` when it does. This is the exact value that will be written back out.
    */
   unknownValue(value: Tier): u1 | undefined {
-    return declaredTier.has(value) ? undefined : (value as unknown as u1);
+    return declaredTier.has(value) ? undefined : value;
   },
 } as const;
 
@@ -522,7 +522,7 @@ export const Ion_KeywordTier_OpenEnum = {
    * `undefined` when it does. This is the exact value that will be written back out.
    */
   unknownValue(value: KeywordTier): u1 | undefined {
-    return declaredKeywordTier.has(value) ? undefined : (value as unknown as u1);
+    return declaredKeywordTier.has(value) ? undefined : value;
   },
 } as const;
 
@@ -774,7 +774,7 @@ export class Dropped extends IKeywordUnion
 IonFormatterStorage.register("IKeywordUnion", {
   read(reader: CborReader): IKeywordUnion {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "IKeywordUnion", 2);
-    let value: IKeywordUnion = null as any;
+    let value: IKeywordUnion;
 
     if (false)
     {}
@@ -786,7 +786,7 @@ IonFormatterStorage.register("IKeywordUnion", {
     else IonFormatterStorage.invalidUnionIndex("IKeywordUnion", unionIndex, 2);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: IKeywordUnion): void {
     writer.writeStartArray(2);
@@ -794,10 +794,10 @@ IonFormatterStorage.register("IKeywordUnion", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<Kept>("Kept").write(writer, value as Kept);
+        IonFormatterStorage.get<IKeywordUnion>("Kept").write(writer, value);
     }
     else if (value.UnionIndex == 1) {
-        IonFormatterStorage.get<Dropped>("Dropped").write(writer, value as Dropped);
+        IonFormatterStorage.get<IKeywordUnion>("Dropped").write(writer, value);
     }
   
     else throw new Error(`Ion union 'IKeywordUnion' has no case ${value.UnionIndex}; this revision declares 2 case(s)`);
@@ -891,7 +891,7 @@ export class Said extends ILabSignal
 IonFormatterStorage.register("ILabSignal", {
   read(reader: CborReader): ILabSignal {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "ILabSignal", 3);
-    let value: ILabSignal = null as any;
+    let value: ILabSignal;
 
     if (false)
     {}
@@ -905,7 +905,7 @@ IonFormatterStorage.register("ILabSignal", {
     else IonFormatterStorage.invalidUnionIndex("ILabSignal", unionIndex, 3);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: ILabSignal): void {
     writer.writeStartArray(2);
@@ -913,13 +913,13 @@ IonFormatterStorage.register("ILabSignal", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<Joined>("Joined").write(writer, value as Joined);
+        IonFormatterStorage.get<ILabSignal>("Joined").write(writer, value);
     }
     else if (value.UnionIndex == 1) {
-        IonFormatterStorage.get<Left>("Left").write(writer, value as Left);
+        IonFormatterStorage.get<ILabSignal>("Left").write(writer, value);
     }
     else if (value.UnionIndex == 2) {
-        IonFormatterStorage.get<Said>("Said").write(writer, value as Said);
+        IonFormatterStorage.get<ILabSignal>("Said").write(writer, value);
     }
   
     else throw new Error(`Ion union 'ILabSignal' has no case ${value.UnionIndex}; this revision declares 3 case(s)`);
@@ -1145,10 +1145,10 @@ IonFormatterStorage.register("KeywordTier", {
 IonFormatterStorage.register("KeywordAccess", {
   read(reader: CborReader): KeywordAccess {
     const num = (IonFormatterStorage.get<u4>('u4').read(reader))
-    return num as any;
+    return num;
   },
   write(writer: CborWriter, value: KeywordAccess): void {
-    const casted: u4 = value as any;
+    const casted: u4 = value;
     IonFormatterStorage.get<u4>('u4').write(writer, casted);
   }
 });

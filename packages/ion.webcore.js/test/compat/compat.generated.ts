@@ -357,7 +357,7 @@ export const Ion_TierV1_OpenEnum = {
    * `undefined` when it does. This is the exact value that will be written back out.
    */
   unknownValue(value: TierV1): u1 | undefined {
-    return declaredTierV1.has(value) ? undefined : (value as unknown as u1);
+    return declaredTierV1.has(value) ? undefined : value;
   },
 } as const;
 
@@ -389,7 +389,7 @@ export const Ion_TierV2_OpenEnum = {
    * `undefined` when it does. This is the exact value that will be written back out.
    */
   unknownValue(value: TierV2): u1 | undefined {
-    return declaredTierV2.has(value) ? undefined : (value as unknown as u1);
+    return declaredTierV2.has(value) ? undefined : value;
   },
 } as const;
 
@@ -434,7 +434,7 @@ export class SquareV1 extends IShapeV1
 IonFormatterStorage.register("IShapeV1", {
   read(reader: CborReader): IShapeV1 {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "IShapeV1", 2);
-    let value: IShapeV1 = null as any;
+    let value: IShapeV1;
 
     if (false)
     {}
@@ -446,7 +446,7 @@ IonFormatterStorage.register("IShapeV1", {
     else IonFormatterStorage.invalidUnionIndex("IShapeV1", unionIndex, 2);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: IShapeV1): void {
     writer.writeStartArray(2);
@@ -454,10 +454,10 @@ IonFormatterStorage.register("IShapeV1", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<CircleV1>("CircleV1").write(writer, value as CircleV1);
+        IonFormatterStorage.get<IShapeV1>("CircleV1").write(writer, value);
     }
     else if (value.UnionIndex == 1) {
-        IonFormatterStorage.get<SquareV1>("SquareV1").write(writer, value as SquareV1);
+        IonFormatterStorage.get<IShapeV1>("SquareV1").write(writer, value);
     }
   
     else throw new Error(`Ion union 'IShapeV1' has no case ${value.UnionIndex}; this revision declares 2 case(s)`);
@@ -546,7 +546,7 @@ export class TriangleV2 extends IShapeV2
 IonFormatterStorage.register("IShapeV2", {
   read(reader: CborReader): IShapeV2 {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "IShapeV2", 3);
-    let value: IShapeV2 = null as any;
+    let value: IShapeV2;
 
     if (false)
     {}
@@ -560,7 +560,7 @@ IonFormatterStorage.register("IShapeV2", {
     else IonFormatterStorage.invalidUnionIndex("IShapeV2", unionIndex, 3);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: IShapeV2): void {
     writer.writeStartArray(2);
@@ -568,13 +568,13 @@ IonFormatterStorage.register("IShapeV2", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<CircleV2>("CircleV2").write(writer, value as CircleV2);
+        IonFormatterStorage.get<IShapeV2>("CircleV2").write(writer, value);
     }
     else if (value.UnionIndex == 1) {
-        IonFormatterStorage.get<SquareV2>("SquareV2").write(writer, value as SquareV2);
+        IonFormatterStorage.get<IShapeV2>("SquareV2").write(writer, value);
     }
     else if (value.UnionIndex == 2) {
-        IonFormatterStorage.get<TriangleV2>("TriangleV2").write(writer, value as TriangleV2);
+        IonFormatterStorage.get<IShapeV2>("TriangleV2").write(writer, value);
     }
   
     else throw new Error(`Ion union 'IShapeV2' has no case ${value.UnionIndex}; this revision declares 3 case(s)`);
@@ -655,7 +655,7 @@ export class GrowCaseV1 extends IGrowV1
 IonFormatterStorage.register("IGrowV1", {
   read(reader: CborReader): IGrowV1 {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "IGrowV1", 1);
-    let value: IGrowV1 = null as any;
+    let value: IGrowV1;
 
     if (false)
     {}
@@ -665,7 +665,7 @@ IonFormatterStorage.register("IGrowV1", {
     else IonFormatterStorage.invalidUnionIndex("IGrowV1", unionIndex, 1);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: IGrowV1): void {
     writer.writeStartArray(2);
@@ -673,7 +673,7 @@ IonFormatterStorage.register("IGrowV1", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<GrowCaseV1>("GrowCaseV1").write(writer, value as GrowCaseV1);
+        IonFormatterStorage.get<IGrowV1>("GrowCaseV1").write(writer, value);
     }
   
     else throw new Error(`Ion union 'IGrowV1' has no case ${value.UnionIndex}; this revision declares 1 case(s)`);
@@ -728,7 +728,7 @@ export class GrowCaseV2 extends IGrowV2
 IonFormatterStorage.register("IGrowV2", {
   read(reader: CborReader): IGrowV2 {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "IGrowV2", 1);
-    let value: IGrowV2 = null as any;
+    let value: IGrowV2;
 
     if (false)
     {}
@@ -738,7 +738,7 @@ IonFormatterStorage.register("IGrowV2", {
     else IonFormatterStorage.invalidUnionIndex("IGrowV2", unionIndex, 1);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: IGrowV2): void {
     writer.writeStartArray(2);
@@ -746,7 +746,7 @@ IonFormatterStorage.register("IGrowV2", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<GrowCaseV2>("GrowCaseV2").write(writer, value as GrowCaseV2);
+        IonFormatterStorage.get<IGrowV2>("GrowCaseV2").write(writer, value);
     }
   
     else throw new Error(`Ion union 'IGrowV2' has no case ${value.UnionIndex}; this revision declares 1 case(s)`);
@@ -803,7 +803,7 @@ export class GrowNullCaseV1 extends IGrowNullV1
 IonFormatterStorage.register("IGrowNullV1", {
   read(reader: CborReader): IGrowNullV1 {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "IGrowNullV1", 1);
-    let value: IGrowNullV1 = null as any;
+    let value: IGrowNullV1;
 
     if (false)
     {}
@@ -813,7 +813,7 @@ IonFormatterStorage.register("IGrowNullV1", {
     else IonFormatterStorage.invalidUnionIndex("IGrowNullV1", unionIndex, 1);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: IGrowNullV1): void {
     writer.writeStartArray(2);
@@ -821,7 +821,7 @@ IonFormatterStorage.register("IGrowNullV1", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<GrowNullCaseV1>("GrowNullCaseV1").write(writer, value as GrowNullCaseV1);
+        IonFormatterStorage.get<IGrowNullV1>("GrowNullCaseV1").write(writer, value);
     }
   
     else throw new Error(`Ion union 'IGrowNullV1' has no case ${value.UnionIndex}; this revision declares 1 case(s)`);
@@ -876,7 +876,7 @@ export class GrowNullCaseV2 extends IGrowNullV2
 IonFormatterStorage.register("IGrowNullV2", {
   read(reader: CborReader): IGrowNullV2 {
     const unionIndex = IonFormatterStorage.readStartUnion(reader, "IGrowNullV2", 1);
-    let value: IGrowNullV2 = null as any;
+    let value: IGrowNullV2;
 
     if (false)
     {}
@@ -886,7 +886,7 @@ IonFormatterStorage.register("IGrowNullV2", {
     else IonFormatterStorage.invalidUnionIndex("IGrowNullV2", unionIndex, 1);
 
     IonFormatterStorage.readEndUnion(reader);
-    return value!;
+    return value;
   },
   write(writer: CborWriter, value: IGrowNullV2): void {
     writer.writeStartArray(2);
@@ -894,7 +894,7 @@ IonFormatterStorage.register("IGrowNullV2", {
     if (false)
     {}
         else if (value.UnionIndex == 0) {
-        IonFormatterStorage.get<GrowNullCaseV2>("GrowNullCaseV2").write(writer, value as GrowNullCaseV2);
+        IonFormatterStorage.get<IGrowNullV2>("GrowNullCaseV2").write(writer, value);
     }
   
     else throw new Error(`Ion union 'IGrowNullV2' has no case ${value.UnionIndex}; this revision declares 1 case(s)`);

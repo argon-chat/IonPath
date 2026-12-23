@@ -180,13 +180,11 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
         => type is { isTypedef: true, fields.Count: > 0 } and not IonArray and not IonUnresolvedType;
 
     private static string AppendPostfixForEnumType(IonType type, string constantValue)
-    {
-        if (type.name.Identifier.Equals("bigint"))
-            return $"{constantValue}n as any";
-        if (type.Bits >= 56)
-            return $"{constantValue}n as any";
-        return constantValue;
-    }
+        => IsBigInt(type) ? $"{constantValue}n as any" : constantValue;
+
+    /// <summary>Whether values of this base type are <c>bigint</c>, which a TypeScript <c>enum</c> cannot hold.</summary>
+    private static bool IsBigInt(IonType type)
+        => type.name.Identifier.Equals("bigint") || type.Bits >= 56;
 
     /// <summary>
     /// Emits an Ion <c>enum</c> as a TypeScript numeric <c>enum</c>, plus the helpers that tell a
@@ -208,20 +206,30 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
     /// merging would add <c>isKnown</c> and <c>unknownValue</c> as run-time properties of the enum
     /// object itself, and <c>Object.keys(Tier)</c> is something callers iterate.
     /// </para>
+    /// <para>
+    /// The members of a TypeScript <c>enum</c> cannot be <c>bigint</c>, so an enum over an 8 or 16
+    /// byte base is a <c>const</c> object and a union type of the same name. <c>Tier.Gold</c> reads
+    /// the same; there is no reverse mapping, and a member as a type is <c>typeof Tier.Gold</c>.
+    /// </para>
     /// </remarks>
     private static string GenerateEnum(IonEnum e)
     {
         var sb = new StringBuilder();
+        var name = e.name.Identifier;
+        var big = IsBigInt(e.baseType);
         sb.Append(Doc(e.Doc, attributes: e.attributes));
-        sb.AppendLine($"export enum {e.name.Identifier}");
+        sb.AppendLine(big ? $"export const {name} =" : $"export enum {name}");
         sb.AppendLine("{");
         foreach (var m in e.members)
         {
             sb.Append(Doc(m.Doc, new string(' ', 2), attributes: m.attributes));
-            sb.AppendLine(
-                $"{new string(' ', 2)}{m.name.Identifier} = {AppendPostfixForEnumType(m.type, m.constantValue)},");
+            sb.AppendLine(big
+                ? $"  {m.name.Identifier}: {m.constantValue}n,"
+                : $"  {m.name.Identifier} = {m.constantValue},");
         }
-        sb.AppendLine("}");
+        sb.AppendLine(big ? "} as const;" : "}");
+        if (big)
+            sb.AppendLine($"export type {name} = (typeof {name})[keyof typeof {name}];");
         sb.AppendLine();
         sb.Append(GenerateOpenEnumHelpers(e));
         return sb.ToString();
@@ -259,7 +267,7 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
                * `undefined` when it does. This is the exact value that will be written back out.
                */
               unknownValue(value: {{name}}): {{baseTypeName}} | undefined {
-                return declared{{name}}.has(value) ? undefined : (value as unknown as {{baseTypeName}});
+                return declared{{name}}.has(value) ? undefined : value;
               },
             } as const;
 
@@ -876,16 +884,18 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
             IonFormatterStorage.register("{ionType}", {
               read(reader: CborReader): {ionType} {
                 const num = ({readEnumValue}.read(reader))
-                return num as any;
+                return num{cast};
               },
               write(writer: CborWriter, value: {ionType}): void {
-                const casted: {baseTypeName} = value as any;
+                const casted: {baseTypeName} = value{cast};
                 {writeEnumValue}
               }
             });
             """
             .Replace("{ionType}", @enum.name.Identifier)
             .Replace("{baseTypeName}", @enum.baseType.name.Identifier)
+            // A TypeScript enum is numeric to the compiler, also when its values are bigint.
+            .Replace("{cast}", IsBigInt(@enum.baseType) ? " as any" : "")
             .Replace("{readEnumValue}", FormatterTemplateRef(@enum.baseType))
             .Replace("{writeEnumValue}", $"{FormatterTemplateRef(@enum.baseType)}.write(writer, casted);");
 
@@ -1659,6 +1669,7 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
         {
             writeChecks.AppendLine(
                 UnionWriteCheck
+                    .Replace("{unionInterface}", union.name.Identifier)
                     .Replace("{caseTypeName}", @case.name.Identifier)
                     .Replace("{caseIndex}", index.ToString())
             );
@@ -1689,7 +1700,7 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
         IonFormatterStorage.register("I{unionInterface}", {
           read(reader: CborReader): I{unionInterface} {
             const unionIndex = IonFormatterStorage.readStartUnion(reader, "I{unionInterface}", {caseCount});
-            let value: I{unionInterface} = null as any;
+            let value: I{unionInterface};
 
             if (false)
             {}
@@ -1697,7 +1708,7 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
             else IonFormatterStorage.invalidUnionIndex("I{unionInterface}", unionIndex, {caseCount});
 
             IonFormatterStorage.readEndUnion(reader);
-            return value!;
+            return value;
           },
           write(writer: CborWriter, value: I{unionInterface}): void {
             writer.writeStartArray(2);
@@ -1720,7 +1731,7 @@ public class IonTypeScriptGenerator(string @namespace) : IIonCodeGenerator
     private static readonly string UnionWriteCheck =
         """
             else if (value.UnionIndex == {caseIndex}) {
-                IonFormatterStorage.get<{caseTypeName}>("{caseTypeName}").write(writer, value as {caseTypeName});
+                IonFormatterStorage.get<I{unionInterface}>("{caseTypeName}").write(writer, value);
             }
         """;
 

@@ -39,7 +39,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 {'}'}</pre>
       </div>
 
-      <h3 class="text-lg font-semibold mt-6 mb-3">Enums → String Enums</h3>
+      <h3 class="text-lg font-semibold mt-6 mb-3">Enums → Numeric Enums</h3>
       <div class="code-block text-[13px]">
         <pre><span class="text-text-muted">// From: enum Status: u1 {'{'} Active, Inactive {'}'}</span>
 
@@ -48,6 +48,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     Inactive = 1
 {'}'}</pre>
       </div>
+      <p class="text-sm text-text-secondary mt-3">Over an 8 or 16 byte base (<code class="bg-oled-elevated px-1 py-0.5 rounded font-mono text-[11px]">i8</code>, <code class="bg-oled-elevated px-1 py-0.5 rounded font-mono text-[11px]">u8</code>, <code class="bg-oled-elevated px-1 py-0.5 rounded font-mono text-[11px]">i16</code>, <code class="bg-oled-elevated px-1 py-0.5 rounded font-mono text-[11px]">u16</code>) the values are <code class="bg-oled-elevated px-1 py-0.5 rounded font-mono text-[11px]">bigint</code>, which a TypeScript enum cannot hold. Such an enum is a <code class="bg-oled-elevated px-1 py-0.5 rounded font-mono text-[11px]">const</code> object and a union type of the same name: <code class="bg-oled-elevated px-1 py-0.5 rounded font-mono text-[11px]">Status.Active</code> reads the same, but there is no reverse mapping from a value to its name.</p>
 
       <h3 class="text-lg font-semibold mt-6 mb-3">Unions → Discriminated Unions</h3>
       <div class="code-block text-[13px]">
