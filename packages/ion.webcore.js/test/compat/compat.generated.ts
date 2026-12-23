@@ -1846,7 +1846,7 @@ export function createClient(
     baseUrl: endpoint,
     interceptors: interceptors,
     sessionId: options?.sessionId ?? crypto.randomUUID(),
-    streamOptions: options?.streamOptions
+    ...(options?.streamOptions && { streamOptions: options.streamOptions })
   };
   const controller = new AbortController();
   const outer = options?.signal;
