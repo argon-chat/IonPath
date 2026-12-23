@@ -268,6 +268,12 @@ public sealed class SchemaLockValidationStage : CompilationStage
                     var ca = currentMethod.arguments[i];
                     var caType = SchemaLockGenerator.GetCanonicalTypeName(ca.type);
 
+                    // Arguments travel by position. A name that is still here but elsewhere was moved; one
+                    // that is gone was renamed in place, which the wire does not see.
+                    var movedTo = currentMethod.arguments.ToList().FindIndex(a => a.name.Identifier == la.Name);
+                    if (movedTo != -1 && movedTo != i)
+                        changes.Add($"arg '{la.Name}' moved from position {i} to {movedTo}, and arguments are sent by position");
+
                     if (caType != la.Type)
                         changes.Add($"arg '{la.Name}' type changed from '{la.Type}' to '{caType}'");
                 }
