@@ -54,7 +54,26 @@ public static class IonDecodeLimits
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
             _maxDepth = value;
+            ApplyToCborReader();
         }
+    }
+
+    private const string CborMaxDepthSwitch = "System.Formats.Cbor.CborReader.MaxDepth";
+
+    private static readonly bool CborMaxDepthSetByApp = AppContext.GetData(CborMaxDepthSwitch) is not null;
+
+    /// <summary>
+    /// Gives <see cref="System.Formats.Cbor.CborReader"/> the same limit, unless the app configured one.
+    /// </summary>
+    /// <remarks>
+    /// Since 10.0.15 the reader has a limit of its own, 64 by default, which would refuse payloads
+    /// the TypeScript and Rust runtimes accept. It is process-wide and read once, on the first use of
+    /// a reader, so <see cref="MaxDepth"/> has to be raised at startup to have an effect there.
+    /// </remarks>
+    internal static void ApplyToCborReader()
+    {
+        if (!CborMaxDepthSetByApp)
+            AppContext.SetData(CborMaxDepthSwitch, _maxDepth);
     }
 }
 

@@ -19,7 +19,7 @@ public static class IonBinarySerializer
 
         writer.Encode(mem.Memory.Span);
 
-        onSerialized(mem.Memory);
+        onSerialized(mem.Memory[..writer.BytesWritten]);
     }
 
     public static async Task SerializeAsync<T>(T value, Func<ReadOnlyMemory<byte>, Task> onSerialized)
@@ -32,7 +32,7 @@ public static class IonBinarySerializer
 
         writer.Encode(mem.Memory.Span);
 
-        await onSerialized(mem.Memory);
+        await onSerialized(mem.Memory[..writer.BytesWritten]);
     }
 }
 
@@ -684,6 +684,8 @@ public static class IonFormatterStorageModuleInit
     [ModuleInitializer]
     public static void Init()
     {
+        IonDecodeLimits.ApplyToCborReader();
+
         IonFormatterStorage<bool>.Value = new Ion_bool_Formatter();
         IonFormatterStorage<string>.Value = new Ion_string_Formatter();
         IonFormatterStorage<BigInteger>.Value = new Ion_bigint_Formatter();
